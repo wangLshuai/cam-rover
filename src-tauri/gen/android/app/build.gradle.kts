@@ -31,18 +31,23 @@ android {
         versionCode = tauriProperties.getProperty("tauri.android.versionCode", "1").toInt()
         versionName = tauriProperties.getProperty("tauri.android.versionName", "1.0")
     }
+    val storeFile = System.getenv("TAURI_ANDROID_KEYSTORE_PATH")
+        ?: keystoreProperties.getProperty("storeFile")
+    val keyAlias = System.getenv("TAURI_ANDROID_KEY_ALIAS")
+        ?: keystoreProperties.getProperty("keyAlias")
+    val storePassword = System.getenv("TAURI_ANDROID_KEYSTORE_PASSWORD")
+        ?: keystoreProperties.getProperty("storePassword")
+    val keyPassword = System.getenv("TAURI_ANDROID_KEY_PASSWORD")
+        ?: keystoreProperties.getProperty("keyPassword")
+
     signingConfigs {
-        create("release") {
-            storeFile = file(
-                System.getenv("TAURI_ANDROID_KEYSTORE_PATH")
-                    ?: keystoreProperties.getProperty("storeFile")
-            )
-            keyAlias = System.getenv("TAURI_ANDROID_KEY_ALIAS")
-                ?: keystoreProperties.getProperty("keyAlias")
-            storePassword = System.getenv("TAURI_ANDROID_KEYSTORE_PASSWORD")
-                ?: keystoreProperties.getProperty("storePassword")
-            keyPassword = System.getenv("TAURI_ANDROID_KEY_PASSWORD")
-                ?: keystoreProperties.getProperty("keyPassword")
+        if (storeFile != null && keyAlias != null) {
+            create("release") {
+                this.storeFile = file(storeFile)
+                this.keyAlias = keyAlias
+                this.storePassword = storePassword
+                this.keyPassword = keyPassword
+            }
         }
     }
     buildTypes {
@@ -64,7 +69,7 @@ android {
                     .plus(getDefaultProguardFile("proguard-android-optimize.txt"))
                     .toList().toTypedArray()
             )
-            signingConfig = signingConfigs.getByName("release") 
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
     kotlinOptions {
