@@ -1,5 +1,5 @@
 {
-  "name": "tauri-app",
+  "name": "cam-rover",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -10,10 +10,16 @@
     "tauri": "WEBKIT_DISABLE_COMPOSITING_MODE=1 tauri"
   },
   "dependencies": {
+    "@ant-design/icons-vue": "^7.0.1",
     "@tauri-apps/api": "^2",
     "@tauri-apps/plugin-log": "^2.8.0",
     "@tauri-apps/plugin-opener": "^2",
-    "vue": "^3.5.13"
+    "ant-design-vue": "^4.2.6",
+    "element-plus": "^2.14.2",
+    "tdesign-vue-next": "^1.20.2",
+    "unplugin-vue-components": "^32.1.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.6.4"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2",

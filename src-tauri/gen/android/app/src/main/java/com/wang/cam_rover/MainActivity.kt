@@ -1,4 +1,4 @@
-package com.wang.tauri_app
+package com.wang.cam_rover
 
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
