@@ -41,7 +41,11 @@ let timer: ReturnType<typeof setTimeout>
 
 async function resolve() {
     await info(domainName.value)
-    ip.value = await invoke('resolve_domain_name', { domain: domainName.value })
+    try {
+        ip.value = await invoke('resolve_domain_name', { domain: domainName.value })
+    } catch (e) {
+        ip.value = e.toString()
+    }
 }
 
 
