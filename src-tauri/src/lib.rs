@@ -24,6 +24,7 @@ pub fn run() {
             stream_numbers,
             start_long_task,
             resolve_domain_name,
+            receive_image_form_rover,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

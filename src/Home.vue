@@ -18,6 +18,11 @@
             <a-progress :percent="progress"></a-progress>
             </br>
             <label>{{ status }}</label>
+            </br>
+            <a-button type="default" @click="recv_image">recv</a-button>
+        </div>
+        <div>
+            <img :src="currentFrame" alt="video" />
         </div>
     </div>
 </template>
@@ -35,7 +40,7 @@ function gotoSet() {
     router.push('/set')
 }
 
-const domainName = ref('')
+const domainName = ref('esp32-cam.local')
 const ip = ref('')
 let timer: ReturnType<typeof setTimeout>
 
@@ -55,7 +60,44 @@ onProgress.onmessage = async (chunk) => {
     console.log(chunk.toString())
 }
 
-invoke('stream_numbers', { channel: onProgress })
+// invoke('stream_numbers', { channel: onProgress })
+
+
+const currentFrame = ref<string | null>(null)
+const onMessage = new Channel<Uint8Array>()
+onMessage.onmessage = async (message) => {
+
+    if (currentFrame.value) {
+        URL.revokeObjectURL(currentFrame.value)
+    }
+
+    let uint8Array: Uint8Array;
+    if (message instanceof Uint8Array) {
+        uint8Array = message;
+    } else if (typeof message === 'object' && message !== null) {
+        uint8Array = new Uint8Array(Object.values(message));
+    } else {
+        console.error('收到无法识别的消息类型:', typeof message);
+        return;
+    }
+    if (uint8Array[0] !== 0xFF || uint8Array[1] !== 0xD8 || uint8Array[2] !== 0xFF) {
+        await info("警告: 接收到的数据不是有效的 JPEG 格式！");
+    }
+
+    const blob = new Blob([uint8Array], { type: 'image/jpeg' })
+    currentFrame.value = URL.createObjectURL(blob)
+
+    // const base64 = btoa(String.fromCharCode.apply(null, message));
+    // currentFrame.value = `data:image/jpeg;base64,${base64}`;
+}
+
+async function recv_image() {
+    try {
+        await invoke('receive_image_form_rover', { addr: ip.value + ":3488", channel: onMessage })
+    } catch (error) {
+        await info(error)
+    }
+}
 
 // rust event
 const progress = ref(0)

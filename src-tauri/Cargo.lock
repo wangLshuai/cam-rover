@@ -476,6 +476,7 @@ dependencies = [
 name = "cam-rover"
 version = "0.1.0"
 dependencies = [
+ "bytes",
  "serde",
  "serde_json",
  "tauri",

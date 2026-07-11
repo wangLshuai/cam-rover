@@ -1,6 +1,8 @@
 use std::time::Duration;
-
+use tokio::io::AsyncReadExt;
+use bytes::{BytesMut,Buf};
 use crate::dns_resolver;
+
 use tauri::{ipc::Channel, AppHandle, Emitter};
 
 #[tauri::command]
@@ -39,4 +41,37 @@ pub async fn start_long_task(app: AppHandle) {
         let _ = tokio::time::sleep(Duration::from_millis(100)).await;
     }
     app.emit_to("main", "task-complete", ()).ok();
+}
+
+#[tauri::command]
+pub async fn receive_image_form_rover(addr: &str,channel:Channel<Vec<u8>>) -> Result<(), String> {
+    println!("{addr}");
+    let mut stream = tokio::net::TcpStream::connect(&addr)
+        .await
+        .map_err(|e| format!("connect: {}", e))?;
+    let mut buf = BytesMut::new();
+    let mut img_len = 0;
+    loop {
+        if stream.read_buf(&mut buf).await.map_err(|e| e.to_string())? != 0 {
+            
+            if (buf.len() > 4)
+            {
+                img_len = (&buf[..4]).get_u32() as usize;
+
+                if buf.len() < (img_len + 9){
+                    continue;
+                }
+            }else{
+                continue;
+            }
+
+            buf.advance(9);
+            let frame_bytes = buf.split_to(img_len);
+
+    
+                channel.send(frame_bytes.to_vec()).map_err(|e| format!("{:?}", e))?;
+
+            
+        }
+    }
 }
